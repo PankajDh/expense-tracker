@@ -15,7 +15,7 @@ export function useAuth() {
   async function getApiToken() {
     return getAccessTokenSilently({
       authorizationParams: {
-        audience: (import.meta as any).env.VITE_AUTH0_AUDIENCE, // leave undefined if you didn’t set an API
+        audience: "expense-tracker",
       },
     });
   }
@@ -27,9 +27,9 @@ export function useAuth() {
     user,
     /** Opens Auth0 Universal Login */
     login: () => loginWithRedirect(),
-    /** Clears session then sends user back to /login */
+    /** Clears session then sends user back to root */
     logout: () =>
-      logout({ logoutParams: { returnTo: `${window.location.origin}/login` } }),
+      logout({ logoutParams: { returnTo: window.location.origin } }),
     getApiToken,
   };
 }

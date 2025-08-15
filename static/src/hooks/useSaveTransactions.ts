@@ -16,7 +16,7 @@ export function useSaveTransactions() {
       const token = await getApiToken?.();
 
       const response = await axios.put(
-        `http://localhost:8000/statements/${statementId}/transactions/categories`,
+        `http://localhost:8000/statements/${statementId}/transactions`,
         { transactions },
         {
           headers: {

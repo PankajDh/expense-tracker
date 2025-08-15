@@ -16,7 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       authorizationParams={{
         redirect_uri: `${window.location.origin}/auth/callback`,
         // optional, only if you defined an API in Auth0:
-        audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+        audience: "expense-tracker",
       }}
       cacheLocation="localstorage"
       useRefreshTokens

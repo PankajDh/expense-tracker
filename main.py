@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
+from fastapi import FastAPI, UploadFile, File, HTTPException, Depends, Body, Request
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base
 import models, schemas
@@ -6,11 +6,20 @@ from s3_utils import save_file
 from gemini_flash import analyze_statement_with_gemini
 from typing import List
 import io
+import os
 from fastapi.middleware.cors import CORSMiddleware
+from auth_middleware import Auth0Middleware, get_current_user_email
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+
+# Add Auth0 middleware
+AUTH0_DOMAIN = os.getenv("AUTH0_DOMAIN")
+AUTH0_AUDIENCE = os.getenv("AUTH0_AUDIENCE")
+
+if AUTH0_DOMAIN and AUTH0_AUDIENCE:
+    app.add_middleware(Auth0Middleware, domain=AUTH0_DOMAIN, audience=AUTH0_AUDIENCE)
 
 # Add CORS middleware to allow all traffic
 app.add_middleware(
@@ -37,11 +46,12 @@ def health():
     return {"status": "ok"}
 
 @app.post("/statements", status_code=201)
-def upload_statement(file: UploadFile = File(...), db: Session = Depends(get_db)):
+def upload_statement(request: Request, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    user_email = get_current_user_email(request)
     # Save file to S3 or local
     file_url = save_file(file.file, file.filename)
     # Create Statement record
-    statement = models.Statement(filename=file.filename, s3_url=file_url, team="dhariwalpankaj10@gmail.com")
+    statement = models.Statement(filename=file.filename, s3_url=file_url, team=user_email)
     db.add(statement)
     db.commit()
     db.refresh(statement)
@@ -72,28 +82,38 @@ def upload_statement(file: UploadFile = File(...), db: Session = Depends(get_db)
 
 
 @app.get("/statements", response_model=List[schemas.StatementBase], status_code=200)
-def get_statements(db: Session = Depends(get_db)):
-    statements = db.query(models.Statement).all()
+def get_statements(request: Request, db: Session = Depends(get_db)):
+    user_email = get_current_user_email(request)
+    statements = db.query(models.Statement).filter(models.Statement.team == user_email).all()
     return statements
 
 @app.get("/statements/{statement_id}/transactions", response_model=List[schemas.Transaction], status_code=200)
-def get_transactions_for_statement(statement_id: int, db: Session = Depends(get_db)):
+def get_transactions_for_statement(request: Request, statement_id: int, db: Session = Depends(get_db)):
+    user_email = get_current_user_email(request)
+    # First verify the statement belongs to the user
+    statement = db.query(models.Statement).filter(
+        models.Statement.id == statement_id,
+        models.Statement.team == user_email
+    ).first()
+    if not statement:
+        raise HTTPException(status_code=404, detail="Statement not found")
+    
     transactions = db.query(models.Transaction).filter(models.Transaction.statement_id == statement_id).all()
-    if not transactions:
-        # Optionally, check if the statement exists and return 404 if not
-        statement = db.query(models.Statement).filter(models.Statement.id == statement_id).first()
-        if not statement:
-            raise HTTPException(status_code=404, detail="Statement not found")
     return transactions 
 
 @app.put("/statements/{statement_id}/transactions", response_model=List[schemas.Transaction], status_code=200)
 def update_transactions_for_statement(
+    request: Request,
     statement_id: int, 
-    transactions: List[schemas.TransactionUpdate], 
+    transactions: List[schemas.TransactionUpdate] = Body(..., embed=True), 
     db: Session = Depends(get_db)
 ):
-    # Check if statement exists
-    statement = db.query(models.Statement).filter(models.Statement.id == statement_id).first()
+    user_email = get_current_user_email(request)
+    # Check if statement exists and belongs to user
+    statement = db.query(models.Statement).filter(
+        models.Statement.id == statement_id,
+        models.Statement.team == user_email
+    ).first()
     if not statement:
         raise HTTPException(status_code=404, detail="Statement not found")
     

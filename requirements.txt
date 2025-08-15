@@ -8,3 +8,5 @@ requests
 pydantic 
 alembic 
 python-multipart
+python-jose
+python-multipart
