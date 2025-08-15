@@ -21,4 +21,5 @@ class Transaction(Base):
     merchant = Column(String, nullable=True)
     amount = Column(String, nullable=True)
     category = Column(String, nullable=True)
+    transaction_type = Column(String, nullable=True)
     statement = relationship("Statement", back_populates="transactions") 

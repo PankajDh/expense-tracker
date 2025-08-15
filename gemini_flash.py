@@ -3,12 +3,13 @@ import requests
 from dotenv import load_dotenv
 import base64
 import json
+from prompt_helper import get_prompt
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 # Placeholder, replace with actual endpoint
 
 
-def get_prompt():
+def get_prompt_old():
     return """
         You are a helpful financial assistant. Please analyze the provided credit card statement.
         For each transaction, identify the merchant, the amount,date and categorize the expense.
@@ -73,7 +74,7 @@ def analyze_statement_with_gemini(s3_url: str):
             "responseMimeType": "application/json",
         }
     }
-    url =f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+    url =f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
     response = requests.post(url=url, json=payload, headers=headers)
     response.raise_for_status()
     json_response =response.json()  # Expected to return categorized transaction data 

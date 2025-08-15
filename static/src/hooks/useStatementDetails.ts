@@ -9,7 +9,8 @@ export interface Transaction {
   category: string;
   amount: string;
   date: string;
-  statement_id: number
+  statement_id: number;
+  transaction_type?: string;
 }
 
 // The API just returns an array of transactions, not a full details object

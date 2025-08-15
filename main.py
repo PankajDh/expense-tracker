@@ -72,6 +72,7 @@ def upload_statement(request: Request, file: UploadFile = File(...), db: Session
             amount=tx.get("amount"),
             category=tx.get("category"),
             merchant=tx.get("merchant"),
+            transaction_type=tx.get("transaction_type"),
         )
         db.add(transaction)
         transactions.append(transaction)
@@ -139,6 +140,8 @@ def update_transactions_for_statement(
             existing_tx.amount = tx_update.amount
         if tx_update.category is not None:
             existing_tx.category = tx_update.category
+        if tx_update.transaction_type is not None:
+            existing_tx.transaction_type = tx_update.transaction_type
         
         updated_transactions.append(existing_tx)
     

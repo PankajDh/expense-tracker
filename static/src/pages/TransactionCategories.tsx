@@ -335,7 +335,11 @@ export default function TransactionCategories() {
                         </span>
                       </h3>
                       <p className={`text-sm ${colors.text} mt-1 opacity-80`}>
-                        Total: ₹{categoryTransactions.reduce((sum, t) => sum + parseFloat(t.amount), 0).toFixed(2)}
+                        Total: ₹{categoryTransactions.reduce((sum, t) => {
+                          const amount = parseFloat(t.amount);
+                          const isDebit = !t.transaction_type || t.transaction_type === 'debit' || t.transaction_type === '';
+                          return isDebit ? sum + amount : sum - amount;
+                        }, 0).toFixed(2)}
                       </p>
                     </div>
                     <div className="p-4 space-y-3 flex-1 overflow-y-auto">
@@ -362,7 +366,8 @@ export default function TransactionCategories() {
                                 {transaction.merchant}
                               </p>
                               <span className={`text-sm font-medium flex-shrink-0 ${
-                                parseFloat(transaction.amount) < 0 ? 'text-red-600' : 'text-green-600'
+                                (!transaction.transaction_type || transaction.transaction_type === 'debit' || transaction.transaction_type === '') 
+                                  ? 'text-red-600' : 'text-green-600'
                               }`}>
                                 ₹{Math.abs(parseFloat(transaction.amount)).toFixed(2)}
                               </span>

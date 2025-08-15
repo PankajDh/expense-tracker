@@ -8,6 +8,7 @@ class TransactionBase(BaseModel):
     merchant: Optional[str]
     amount: str
     category: Optional[str]
+    transaction_type: Optional[str]
 
 class TransactionCreate(TransactionBase):
     pass
@@ -18,6 +19,7 @@ class TransactionUpdate(BaseModel):
     merchant: Optional[str] = None
     amount: Optional[str] = None
     category: Optional[str] = None
+    transaction_type: Optional[str] = None
 
 class Transaction(TransactionBase):
     id: int

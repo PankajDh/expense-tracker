@@ -123,8 +123,12 @@ export default function Reports() {
     };
   }, [navigate]);
 
-  // Convert statements to reports format
-  const reports = statements ? statements.map(statementToReport) : [];
+  // Convert statements to reports format and sort by date descending
+  const reports = statements 
+    ? statements
+        .map(statementToReport)
+        .sort((a, b) => new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime())
+    : [];
 
   const handleReportClick = (report: any) => {
     navigate(`/transactions/${report.id}`);
