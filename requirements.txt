@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+boto3
+python-dotenv
+requests
+pydantic 
+alembic 
+python-multipart

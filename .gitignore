@@ -1,0 +1,5 @@
+.env
+.env.local
+venv
+static/node_modules
+uploaded_statements
