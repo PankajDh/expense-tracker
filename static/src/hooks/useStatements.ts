@@ -17,7 +17,7 @@ export function useStatements() {
     queryFn: async (): Promise<Statement[]> => {
       const token = await getApiToken?.();
       
-      const response = await axios.get('http://localhost:8000/statements', {
+      const response = await axios.get('/api/statements', {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },

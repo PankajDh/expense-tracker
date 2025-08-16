@@ -25,7 +25,7 @@ export function useStatementDetails(statementId: string | null) {
       
       const token = await getApiToken?.();
       
-      const response = await axios.get(`http://localhost:8000/statements/${statementId}/transactions`, {
+      const response = await axios.get(`/api/statements/${statementId}/transactions`, {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },

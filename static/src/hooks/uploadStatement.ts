@@ -23,7 +23,7 @@ export function useUploadStatement() {
       form.append('file', file);
 
       // 3) POST with Axios; include Authorization header
-      const res = await axios.post('http://localhost:8000/statements', form, {
+      const res = await axios.post('/api/statements', form, {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
