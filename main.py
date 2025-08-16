@@ -7,9 +7,27 @@ from gemini_flash import analyze_statement_with_gemini
 from typing import List
 import io
 import os
+import subprocess
 from fastapi.middleware.cors import CORSMiddleware
 from auth_middleware import Auth0Middleware, get_current_user_email
 
+# Run database migrations on startup
+def run_migrations():
+    """Run alembic migrations on startup"""
+    try:
+        result = subprocess.run(["alembic", "upgrade", "head"], capture_output=True, text=True)
+        if result.returncode == 0:
+            print("✅ Database migrations completed successfully")
+        else:
+            print(f"❌ Migration failed: {result.stderr}")
+            print(f"Migration output: {result.stdout}")
+    except Exception as e:
+        print(f"❌ Error running migrations: {e}")
+
+# Run migrations before creating tables
+run_migrations()
+
+# Fallback: create tables if migrations didn't work
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()

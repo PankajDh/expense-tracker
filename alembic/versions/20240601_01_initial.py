@@ -17,16 +17,19 @@ def upgrade():
         sa.Column('id', sa.Integer, primary_key=True, index=True),
         sa.Column('filename', sa.String, nullable=False),
         sa.Column('s3_url', sa.String, nullable=False),
+        sa.Column('team', sa.String, nullable=False),
         sa.Column('uploaded_at', sa.DateTime, default=datetime.datetime.utcnow),
     )
     op.create_table(
         'transactions',
         sa.Column('id', sa.Integer, primary_key=True, index=True),
         sa.Column('statement_id', sa.Integer, sa.ForeignKey('statements.id')),
-        sa.Column('date', sa.Date, nullable=True),
-        sa.Column('description', sa.String, nullable=False),
-        sa.Column('amount', sa.Float, nullable=False),
+        sa.Column('date', sa.String, nullable=True),
+        sa.Column('description', sa.String, nullable=True),
+        sa.Column('merchant', sa.String, nullable=True),
+        sa.Column('amount', sa.String, nullable=True),
         sa.Column('category', sa.String, nullable=True),
+        sa.Column('transaction_type', sa.String, nullable=True),
     )
 
 def downgrade():
